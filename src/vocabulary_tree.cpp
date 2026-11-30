@@ -26,6 +26,7 @@ auto VocabularyTree::kmeans(const std::vector<const Desc256*>& x, int k, int max
                             std::mt19937& rng) -> KmeansOutput {
   KmeansOutput results;
   if (k <= 0) throw std::invalid_argument("k must be greater than 0");
+  if (max_iters < 1) throw std::invalid_argument("max_iters must be at least 1");
 
   int point_num = static_cast<int>(x.size());
   if (!point_num) return results;
