@@ -65,7 +65,9 @@ add_executable(unit_tests tests/test_bow.cpp tests/test_verifier.cpp tests/test_
   tests/test_matcher.cpp
   tests/test_match_filters.cpp
   tests/test_pnp.cpp
-  tests/test_types.cpp)
+  tests/test_types.cpp
+  tests/test_feature_extractor.cpp
+  tests/test_tum_sequence.cpp)
 target_link_libraries(unit_tests PRIVATE place_rec GTest::gtest_main)
 include(GoogleTest)
 gtest_discover_tests(unit_tests)

@@ -2,6 +2,8 @@
 
 #include <cmath>
 #include <stdexcept>
+
+#include "place_rec/types.hpp"
 namespace pr {
 namespace {
 // Inliers of a FINAL pose: reprojection error < tau and the point in front of the query camera.
@@ -56,9 +58,10 @@ CorrespondencesPnP gather_input_PnPRansac(const std::vector<cv::Point3f>& candid
       throw std::invalid_argument("cand_index out of range");
     if (match.query_index < 0 || match.query_index >= static_cast<int>(query.size()))
       throw std::invalid_argument("query_index out of range");
-    if (!std::isfinite(candidate[match.cand_index].z) || candidate[match.cand_index].z <= 0)
-      continue;
-    out.object_points.push_back(candidate[match.cand_index]);
+    const cv::Point3f& X = candidate[match.cand_index];
+    if (!has_depth(X)) continue;
+
+    out.object_points.push_back(X);
     out.image_points.push_back((query[match.query_index]).pt);
     out.candidate_ids.push_back(match.cand_index);
     out.query_ids.push_back(match.query_index);

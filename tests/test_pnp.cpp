@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "place_rec/pnp.hpp"
+#include "place_rec/types.hpp"
 
 namespace {
 
@@ -103,19 +104,22 @@ Scene make_scene(int n, double outlier_fraction, double noise_px, uint64_t seed)
 // ---------------------------------------------------------------- gather
 
 TEST(GatherPnp, KeepsOnlyValidMatchesWithFiniteDepth) {
+  constexpr float kInf = std::numeric_limits<float>::infinity();
   const std::vector<cv::Point3f> cand = {
-      {0.1f, 0.2f, 1.0f},  // 0: good
-      {0.0f, 0.0f, kNaN},  // 1: depth hole
-      {0.3f, 0.1f, 0.0f},  // 2: z == 0
-      {0.2f, 0.2f, -1.f},  // 3: z < 0
-      {0.5f, 0.4f, 2.0f},  // 4: good, but its match is invalid
-      {0.7f, 0.1f, 3.0f},  // 5: good
+      {0.1f, 0.2f, 1.0f},    // 0: good
+      {0.0f, 0.0f, kNaN},    // 1: depth hole (NaN marker)
+      {0.3f, 0.1f, 0.0f},    // 2: z == 0
+      {0.2f, 0.2f, -1.f},    // 3: z < 0 (old marker)
+      {0.5f, 0.4f, 2.0f},    // 4: good, but its match is invalid
+      {0.7f, 0.1f, 3.0f},    // 5: good
+      {-kInf, -kInf, 2.0f},  // 6: bug 2 (fx = 0): finite z, infinite x/y
+      {0.1f, kNaN, 2.0f},    // 7: NaN only in y
+      {0.1f, 0.1f, kInf},    // 8: infinite z
+      pr::invalid_point(),   // 9: the official marker
   };
-  const auto query = make_query_keypoints(6);
-  const std::vector<MatchDescription> matches = {
-      make_match(0, 0, true), make_match(1, 1, true),  make_match(2, 2, true),
-      make_match(3, 3, true), make_match(4, 4, false), make_match(5, 5, true),
-  };
+  const auto query = make_query_keypoints(10);
+  std::vector<MatchDescription> matches;
+  for (int i = 0; i < 10; ++i) matches.push_back(make_match(i, i, /*valid=*/i != 4));
 
   const CorrespondencesPnP out = pr::gather_input_PnPRansac(cand, query, matches);
 
@@ -123,6 +127,7 @@ TEST(GatherPnp, KeepsOnlyValidMatchesWithFiniteDepth) {
   EXPECT_EQ(out.image_points.size(), 2u);
   EXPECT_EQ(out.candidate_ids, (std::vector<int>{0, 5}));
   EXPECT_EQ(out.query_ids, (std::vector<int>{0, 5}));
+  for (const auto& X : out.object_points) EXPECT_TRUE(pr::has_depth(X));
 }
 
 TEST(GatherPnp, PairsQueryPixelWithCandidatePointByIndex) {

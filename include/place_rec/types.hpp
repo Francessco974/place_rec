@@ -2,7 +2,6 @@
 #include <cmath>
 #include <limits>
 #include <opencv2/core.hpp>
-#include <stdexcept>
 #include <vector>
 
 namespace pr {
