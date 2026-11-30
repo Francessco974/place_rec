@@ -18,7 +18,7 @@ namespace pr {
 
 cv::Mat TinyImageRecognizer::describe(const cv::Mat& gray) {
   cv::Mat small, f;
-  cv::resize(gray, small, cv::Size(32, 34), 0, 0, cv::INTER_AREA);
+  cv::resize(gray, small, cv::Size(32, 24), 0, 0, cv::INTER_AREA);
   small.convertTo(f, CV_32F);
   f = f.reshape(1, 1);
   f -= cv::mean(f)[0];
