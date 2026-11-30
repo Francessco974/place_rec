@@ -1,3 +1,4 @@
+#pragma once
 #include <opencv2/core/mat.hpp>
 #include <opencv2/imgcodecs.hpp>
 
