@@ -6,6 +6,7 @@
 #include <opencv2/core/mat.hpp>
 #include <opencv2/core/types.hpp>
 #include <opencv2/features2d.hpp>
+#include <stdexcept>
 
 #include "place_rec/types.hpp"
 
@@ -25,6 +26,8 @@ void FeatureExtractor::attach_depth(Keyframe& kf, const cv::Mat& depth_m, const 
                                     const DepthParams& p) {
   CV_Assert(depth_m.type() == CV_32FC1);
   CV_Assert(depth_m.size() == kf.gray.size());
+  if (K.fx <= 0 || K.fy <= 0) throw std::invalid_argument("fx and fy must be > 0");
+
   kf.points3d.assign(kf.keypoints.size(), cv::Point3f(0.f, 0.f, -1.f));
   for (size_t i = 0; i < kf.keypoints.size(); ++i) {
     const int u = static_cast<int>(std::lround(kf.keypoints[i].pt.x));
