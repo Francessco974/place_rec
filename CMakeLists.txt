@@ -43,7 +43,8 @@ add_library(place_rec
   src/euroc_sequence.cpp
   src/matcher.cpp
   src/pnp.cpp
-  src/keyframe_store.cpp)
+  src/keyframe_store.cpp
+  src/geometric_verification.cpp)
 target_include_directories(place_rec PUBLIC include)
 target_link_libraries(place_rec PUBLIC ${OpenCV_LIBS} Eigen3::Eigen)
 target_compile_options(place_rec PRIVATE -Wall -Wextra)
@@ -69,7 +70,8 @@ add_executable(unit_tests tests/test_bow.cpp tests/test_verifier.cpp tests/test_
   tests/test_types.cpp
   tests/test_feature_extractor.cpp
   tests/test_tum_sequence.cpp
-  tests/test_keyframe_store.cpp)
+  tests/test_keyframe_store.cpp
+  tests/test_geometric_verification.cpp)
 target_link_libraries(unit_tests PRIVATE place_rec GTest::gtest_main)
 include(GoogleTest)
 gtest_discover_tests(unit_tests)
