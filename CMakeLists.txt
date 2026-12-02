@@ -35,7 +35,6 @@ add_library(place_rec
   src/tiny_image_recognizer.cpp
   src/temporal_filter.cpp
   src/feature_extractor.cpp
-  src/geometric_verifier.cpp
   src/tum_sequence.cpp
   src/bow_vector.cpp
   src/inverted_index.cpp

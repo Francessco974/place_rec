@@ -9,3 +9,5 @@ models/*.bin
 runs/
 build-cov/
 *.gcov
+build-asan/
+build-rel/
